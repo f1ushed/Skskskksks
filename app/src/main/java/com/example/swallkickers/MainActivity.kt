@@ -110,4 +110,18 @@ class MainActivity : AppCompatActivity() {
             ev.actionButton == MotionEvent.BUTTON_STYLUS_PRIMARY
         ) {
             gameView.onStylusActionTriggered()
-            return
+            return true
+        }
+        return super.dispatchGenericMotionEvent(ev)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        gameView.resumeGameLoop()
+    }
+
+    override fun onPause() {
+        super.onPause()
+        gameView.pauseGameLoop()
+    }
+}
