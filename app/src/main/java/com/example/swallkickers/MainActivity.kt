@@ -8,6 +8,7 @@ import android.view.MotionEvent
 import android.view.WindowInsets
 import android.view.WindowInsetsController
 import android.view.WindowManager
+import androidx.annotation.RequiresApi
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.WindowCompat
 
@@ -49,17 +50,24 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    @RequiresApi(Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
+    private fun isStylusKeyCode(keyCode: Int): Boolean {
+        return keyCode == KeyEvent.KEYCODE_STYLUS_BUTTON_PRIMARY ||
+            keyCode == KeyEvent.KEYCODE_DPAD_CENTER ||
+            keyCode == KeyEvent.KEYCODE_VOLUME_UP ||
+            keyCode == KeyEvent.KEYCODE_SPACE
+    }
+
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
-        val isStylusOrActionKey = when (event.keyCode) {
-            KeyEvent.KEYCODE_BUTTON_STYLUS_PRIMARY,
-            KeyEvent.KEYCODE_STYLUS_BUTTON_PRIMARY,
-            KeyEvent.KEYCODE_DPAD_CENTER,
-            KeyEvent.KEYCODE_VOLUME_UP,
-            KeyEvent.KEYCODE_SPACE -> true
-            else -> false
+        val matchesKey = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            isStylusKeyCode(event.keyCode)
+        } else {
+            event.keyCode == KeyEvent.KEYCODE_DPAD_CENTER ||
+                event.keyCode == KeyEvent.KEYCODE_VOLUME_UP ||
+                event.keyCode == KeyEvent.KEYCODE_SPACE
         }
 
-        if (isStylusOrActionKey) {
+        if (matchesKey) {
             if (event.action == KeyEvent.ACTION_DOWN) {
                 if (!isKeyPressed && event.repeatCount == 0) {
                     isKeyPressed = true
@@ -74,20 +82,24 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {
-        if (keyCode == KeyEvent.KEYCODE_BUTTON_STYLUS_PRIMARY ||
-            keyCode == KeyEvent.KEYCODE_STYLUS_BUTTON_PRIMARY ||
-            keyCode == KeyEvent.KEYCODE_VOLUME_UP
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE &&
+            keyCode == KeyEvent.KEYCODE_STYLUS_BUTTON_PRIMARY
         ) {
+            return true
+        }
+        if (keyCode == KeyEvent.KEYCODE_VOLUME_UP) {
             return true
         }
         return super.onKeyDown(keyCode, event)
     }
 
     override fun onKeyUp(keyCode: Int, event: KeyEvent?): Boolean {
-        if (keyCode == KeyEvent.KEYCODE_BUTTON_STYLUS_PRIMARY ||
-            keyCode == KeyEvent.KEYCODE_STYLUS_BUTTON_PRIMARY ||
-            keyCode == KeyEvent.KEYCODE_VOLUME_UP
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE &&
+            keyCode == KeyEvent.KEYCODE_STYLUS_BUTTON_PRIMARY
         ) {
+            return true
+        }
+        if (keyCode == KeyEvent.KEYCODE_VOLUME_UP) {
             return true
         }
         return super.onKeyUp(keyCode, event)
@@ -98,18 +110,4 @@ class MainActivity : AppCompatActivity() {
             ev.actionButton == MotionEvent.BUTTON_STYLUS_PRIMARY
         ) {
             gameView.onStylusActionTriggered()
-            return true
-        }
-        return super.dispatchGenericMotionEvent(ev)
-    }
-
-    override fun onResume() {
-        super.onResume()
-        gameView.resumeGameLoop()
-    }
-
-    override fun onPause() {
-        super.onPause()
-        gameView.pauseGameLoop()
-    }
-}
+            return
